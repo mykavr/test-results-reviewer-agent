@@ -1,5 +1,6 @@
-package ai.academy.config
+package ai.academy.agent
 
+import ai.academy.config.AppConfig
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.agents.core.tools.reflect.ToolSet
@@ -15,15 +16,23 @@ import org.slf4j.LoggerFactory
 
 object AgentFactory {
 
-    private const val SYSTEM_PROMPT = """
-        You are Test Results Reviewer Agent, a helpful AI assistant. You have access to tools.
-        Your task is to analyze test results and provide insights.
-        Read the provided conversation history to understand the context of the user's latest request.
-    """
-
     private val logger = LoggerFactory.getLogger(AgentFactory::class.java)
 
-    fun createAgent(config: AppConfig, vararg toolSets: ToolSet): AIAgent<String, String> {
+    fun createAgent(
+        config: AppConfig,
+        conversationHistory: ConversationHistory,
+        vararg toolSets: ToolSet
+    ): AIAgent<String, String> {
+        val systemPrompt = """
+You are Test Results Reviewer Agent, a helpful AI assistant. You have access to tools.
+Your task is to analyze test results and provide insights.
+Read the provided conversation history to understand the context of the user's latest request.
+
+Conversation History:
+
+${conversationHistory.getHistory()}
+"""
+
         val allTools = toolSets.flatMap { it.asTools() }
         val toolRegistry = ToolRegistry {
             tools(allTools)
@@ -34,17 +43,19 @@ object AgentFactory {
                 val apiKey = config.agent.gemini.apiKey
                 if (apiKey.isBlank()) error("Gemini API key is missing from config/environment!")
                 createAgent(
-                    simpleGoogleAIExecutor(apiKey),
-                    getModel(config.agent.gemini.model),
-                    toolRegistry
+                    promptExecutor = simpleGoogleAIExecutor(apiKey),
+                    llmModel = getModel(config.agent.gemini.model),
+                    systemPrompt = systemPrompt,
+                    toolRegistry = toolRegistry
                 )
             }
 
             "ollama", "local" -> {
                 createAgent(
-                    simpleOllamaAIExecutor(config.agent.ollama.baseUrl),
-                    getModel(config.agent.ollama.model),
-                    toolRegistry
+                    promptExecutor = simpleOllamaAIExecutor(config.agent.ollama.baseUrl),
+                    llmModel = getModel(config.agent.ollama.model),
+                    systemPrompt = systemPrompt,
+                    toolRegistry = toolRegistry
                 )
             }
 
@@ -54,11 +65,16 @@ object AgentFactory {
         }
     }
 
-    private fun createAgent(promptExecutor: SingleLLMPromptExecutor, model: LLModel, toolRegistry: ToolRegistry) =
+    private fun createAgent(
+        promptExecutor: SingleLLMPromptExecutor,
+        llmModel: LLModel,
+        systemPrompt: String,
+        toolRegistry: ToolRegistry
+    ) =
         AIAgent(
             promptExecutor = promptExecutor,
-            llmModel = model,
-            systemPrompt = SYSTEM_PROMPT,
+            llmModel = llmModel,
+            systemPrompt = systemPrompt,
             toolRegistry = toolRegistry
         ) {
             handleEvents {
