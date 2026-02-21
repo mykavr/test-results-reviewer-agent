@@ -1,0 +1,17 @@
+agent:
+  provider: "ollama" # "gemini" or "ollama"
+
+  gemini:
+    apiKey: "${GEMINI_API_KEY}"
+    model: "gemini-2.5-flash"
+
+  ollama:
+    baseUrl: "http://localhost:11434/v1"
+    model: "llama-3.2-3b"
+
+  memory:
+    maxHistoryItems: 10
+
+  retry:
+    maxRetries: 3
+    initialDelayMs: 1000
