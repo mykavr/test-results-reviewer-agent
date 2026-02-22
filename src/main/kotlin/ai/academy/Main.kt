@@ -1,11 +1,10 @@
 package ai.academy
 
-import ai.academy.agent.AgentFactory
 import ai.academy.agent.ConversationHistory
 import ai.academy.agent.ConversationRole.Companion.ASSISTANT
 import ai.academy.agent.ConversationRole.Companion.USER
+import ai.academy.agent.TestResultsReviewerAgent
 import ai.academy.config.ConfigLoader
-import ai.academy.tools.GitlabTools
 import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
@@ -18,7 +17,7 @@ fun main() = runBlocking {
     val config = ConfigLoader.load()
     val provider = config.agent.provider.ifBlank { "ollama" }
     logger.info("Initializing Agent with provider: {}", provider)
-    println("Initializing Agent with provider: $provider)...")
+    println("Initializing Agent with provider: $provider...")
 
     val conversationHistory = ConversationHistory(config.agent.memory.maxHistoryItems)
 
@@ -36,7 +35,7 @@ fun main() = runBlocking {
         }
 
         try {
-            val agent = AgentFactory.createAgent(config, conversationHistory, GitlabTools())
+            val agent = TestResultsReviewerAgent.create(config, conversationHistory)
             print("${ASSISTANT}: ")
             val response = agent.run(input)
             println(response)

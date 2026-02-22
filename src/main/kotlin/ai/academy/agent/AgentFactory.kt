@@ -14,24 +14,15 @@ import ai.koog.prompt.llm.LLModel
 import ai.koog.prompt.llm.OllamaModels
 import org.slf4j.LoggerFactory
 
-object AgentFactory {
+internal object AgentFactory {
 
     private val logger = LoggerFactory.getLogger(AgentFactory::class.java)
 
     fun createAgent(
         config: AppConfig,
-        conversationHistory: ConversationHistory,
+        systemPrompt: String,
         vararg toolSets: ToolSet
     ): AIAgent<String, String> {
-        val systemPrompt = """
-You are Test Results Reviewer Agent, a helpful AI assistant. You have access to tools.
-Your task is to analyze test results and provide insights.
-Read the provided conversation history to understand the context of the user's latest request.
-
-Conversation History:
-
-${conversationHistory.getHistory()}
-"""
 
         val allTools = toolSets.flatMap { it.asTools() }
         val toolRegistry = ToolRegistry {

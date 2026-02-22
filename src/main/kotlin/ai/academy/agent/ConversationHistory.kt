@@ -36,6 +36,6 @@ class ConversationHistory(private val maxHistoryItems: Int) {
     }
 }
 
-data class ConversationMessage(val role: ConversationRole, val content: String) {
+internal data class ConversationMessage(val role: ConversationRole, val content: String) {
     override fun toString() = "$role: $content"
 }
