@@ -1,6 +1,7 @@
 package ai.academy.agent
 
 import ai.academy.config.AppConfig
+import ai.academy.evaluation.DiagnosticTool
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.agents.core.tools.reflect.ToolSet
@@ -70,10 +71,15 @@ internal object AgentFactory {
         ) {
             handleEvents {
                 onLLMCallStarting {
-                    logger.info("Calling LLM with prompt:\n$it")
+                    logger.debug("Calling LLM with prompt:\n{}", it)
+                    DiagnosticTool.increaseLlmCallCount()
                 }
-                onLLMCallCompleted {
-                    logger.info("LLM responded with:\n$it")
+                onLLMCallCompleted { result ->
+                    logger.debug("LLM responded with:\n{}", result)
+                    result.responses.forEach {
+                        DiagnosticTool.increaseInputTokensCount(it.metaInfo.inputTokensCount ?: 0)
+                        DiagnosticTool.increaseOutputTokensCount(it.metaInfo.outputTokensCount ?: 0)
+                    }
                 }
             }
         }

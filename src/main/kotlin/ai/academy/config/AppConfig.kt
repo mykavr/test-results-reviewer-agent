@@ -3,7 +3,7 @@ package ai.academy.config
 import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.module.kotlin.KotlinModule
 
-data class AppConfig(val agent: AgentConfig)
+data class AppConfig(val agent: AgentConfig, val evaluation: EvaluationConfig)
 
 data class AgentConfig(
     val provider: String,
@@ -17,6 +17,8 @@ data class GeminiConfig(val apiKey: String, val model: String)
 data class OllamaConfig(val baseUrl: String, val model: String)
 data class MemoryConfig(val maxHistoryItems: Int)
 data class RetryConfig(val maxRetries: Int, val initialDelayMs: Long)
+
+data class EvaluationConfig(val printDiagnostics: Boolean)
 
 object ConfigLoader {
     fun load(): AppConfig {

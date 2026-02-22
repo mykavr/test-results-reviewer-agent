@@ -5,6 +5,7 @@ import ai.academy.agent.ConversationRole.Companion.ASSISTANT
 import ai.academy.agent.ConversationRole.Companion.USER
 import ai.academy.agent.TestResultsReviewerAgent
 import ai.academy.config.ConfigLoader
+import ai.academy.evaluation.DiagnosticTool
 import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
@@ -30,7 +31,7 @@ fun main() = runBlocking {
         if (input.isNullOrBlank()) continue
         if (input.lowercase() in setOf("exit", "quit", "bye")) {
             logger.info("User requested exit, shutting down agent")
-            println("${ASSISTANT}: Goodbye!")
+            println("${ASSISTANT}: Goodbye!\n")
             break
         }
 
@@ -46,6 +47,10 @@ fun main() = runBlocking {
             logger.error("Error running agent", e)
             println("\nSorry, something went wrong. Please try to repeat your request.")
         }
+    }
+    DiagnosticTool.logDiagnosticInfo()
+    if (config.evaluation.printDiagnostics) {
+        println(DiagnosticTool.getPrintableDiagnosticInfo())
     }
     logger.info("Test Results Reviewer Agent shutdown complete")
 }

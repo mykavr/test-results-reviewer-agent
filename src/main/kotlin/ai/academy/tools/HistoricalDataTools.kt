@@ -1,8 +1,10 @@
 package ai.academy.tools
 
+import ai.academy.evaluation.DiagnosticTool
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.agents.core.tools.annotations.Tool
 import ai.koog.agents.core.tools.reflect.ToolSet
+import org.slf4j.LoggerFactory
 
 @LLMDescription(
     """
@@ -13,6 +15,8 @@ import ai.koog.agents.core.tools.reflect.ToolSet
 """
 )
 class HistoricalDataTools : ToolSet {
+
+    private val logger = LoggerFactory.getLogger(HistoricalDataTools::class.java)
 
     @Tool
     @LLMDescription(
@@ -35,7 +39,15 @@ class HistoricalDataTools : ToolSet {
         )
         testDetails: String
     ): String {
-        //todo: add implementation here
-        return "The tool found no similar test results in the historical data"
+        try {
+            require(testDetails.isNotBlank())
+            //todo: add implementation here
+            DiagnosticTool.increaseHistoricalDataToolSuccessCount()
+            return "The tool found no similar test results in the historical data"
+        } catch (e: Exception) {
+            logger.error("Failed to get historical test results", e)
+            DiagnosticTool.increaseHistoricalDataToolFailureCount()
+            return "Failed to get historical test results due to the following error: ${e.message}"
+        }
     }
 }
