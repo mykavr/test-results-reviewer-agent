@@ -17,9 +17,10 @@ dependencies {
     // Logging
     implementation("ch.qos.logback:logback-classic:1.5.32")
 
-    // Jackson Configuration Parsing
+    // Parsing
     implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.0.4")
     implementation("tools.jackson.module:jackson-module-kotlin:3.0.4")
+    implementation("org.jsoup:jsoup:1.22.1")
 
     // Testing (Kotest & MockK)
     testImplementation("io.kotest:kotest-runner-junit5:6.1.3")

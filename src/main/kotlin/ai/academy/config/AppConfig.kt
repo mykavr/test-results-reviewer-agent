@@ -3,7 +3,7 @@ package ai.academy.config
 import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.module.kotlin.KotlinModule
 
-data class AppConfig(val agent: AgentConfig, val evaluation: EvaluationConfig)
+data class AppConfig(val agent: AgentConfig, val evaluation: EvaluationConfig, val gitlab: GitLabConfig)
 
 data class AgentConfig(
     val provider: String,
@@ -20,23 +20,37 @@ data class RetryConfig(val maxRetries: Int, val initialDelayMs: Long)
 
 data class EvaluationConfig(val printDiagnostics: Boolean)
 
+data class GitLabConfig(
+    val baseUrl: String,
+    val auth: String,
+    val functionalTestsProjectId: String,
+    val productUnderTestProjectId: String
+)
+
 object ConfigLoader {
+    private lateinit var config: AppConfig
+
     fun load(): AppConfig {
-        val url = Thread.currentThread().contextClassLoader.getResource("application.yml")
-            ?: error("application.yaml not found in resources folder")
+        if (!::config.isInitialized) {
+            val url = Thread.currentThread().contextClassLoader.getResource("application.yml")
+                ?: error("application.yaml not found in resources folder")
 
-        val rawYaml = url.readText()
+            val rawYaml = url.readText()
 
-        // Resolve ${VAR} placeholders with environment variables
-        val resolvedYaml = rawYaml.replace(Regex("\\$\\{([A-Za-z0-9_]+)}")) { matchResult ->
-            val envVarName = matchResult.groupValues[1]
-            System.getenv(envVarName) ?: ""
+            // Resolve ${VAR} placeholders with environment variables
+            val resolvedYaml = rawYaml.replace(Regex("\\$\\{([A-Za-z0-9_]+)}")) { matchResult ->
+                val envVarName = matchResult.groupValues[1]
+                System.getenv(envVarName) ?: ""
+            }
+
+            val mapper = YAMLMapper.builder()
+                .addModule(KotlinModule.Builder().build())
+                .build()
+
+            config = mapper.readValue(resolvedYaml, AppConfig::class.java)
         }
-
-        val mapper = YAMLMapper.builder()
-            .addModule(KotlinModule.Builder().build())
-            .build()
-
-        return mapper.readValue(resolvedYaml, AppConfig::class.java)
+        return config
     }
+
+    fun get(): AppConfig = config
 }

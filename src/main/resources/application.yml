@@ -18,3 +18,9 @@ agent:
 
 evaluation:
   printDiagnostics: true
+
+gitlab:
+  baseUrl: "${GITLAB_URL}"
+  auth: "Authorization: Bearer ${GITLAB_TOKEN}"
+  functionalTestsProjectId: "${GITLAB_TEST_PROJECT_ID}"
+  productUnderTestProjectId: "${GITLAB_PRODUCT_PROJECT_ID}"
