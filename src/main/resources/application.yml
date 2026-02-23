@@ -16,11 +16,17 @@ agent:
     maxRetries: 3
     initialDelayMs: 1000
 
-evaluation:
-  printDiagnostics: true
+rag:
+  retentionDays: 7
+  storageFilePath: "vector_store.json"
+  topN: 5
+  minScore: 0.9
 
 gitlab:
   baseUrl: "${GITLAB_URL}"
   auth: "Authorization: Bearer ${GITLAB_TOKEN}"
   functionalTestsProjectId: "${GITLAB_TEST_PROJECT_ID}"
   productUnderTestProjectId: "${GITLAB_PRODUCT_PROJECT_ID}"
+
+evaluation:
+  printDiagnostics: true

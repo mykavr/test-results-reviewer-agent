@@ -14,6 +14,10 @@ dependencies {
     // Koog Core & Providers
     implementation("ai.koog:koog-agents:0.6.2")
 
+    // LangChain4j for RAG
+    implementation("dev.langchain4j:langchain4j:0.35.0")
+    implementation("dev.langchain4j:langchain4j-embeddings-all-minilm-l6-v2:0.35.0")
+
     // Logging
     implementation("ch.qos.logback:logback-classic:1.5.32")
 
@@ -21,6 +25,7 @@ dependencies {
     implementation("tools.jackson.dataformat:jackson-dataformat-yaml:3.0.4")
     implementation("tools.jackson.module:jackson-module-kotlin:3.0.4")
     implementation("org.jsoup:jsoup:1.22.1")
+    implementation("com.google.code.gson:gson:2.13.2")
 
     // Testing (Kotest & MockK)
     testImplementation("io.kotest:kotest-runner-junit5:6.1.3")

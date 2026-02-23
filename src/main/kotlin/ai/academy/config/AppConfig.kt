@@ -3,7 +3,12 @@ package ai.academy.config
 import tools.jackson.dataformat.yaml.YAMLMapper
 import tools.jackson.module.kotlin.KotlinModule
 
-data class AppConfig(val agent: AgentConfig, val evaluation: EvaluationConfig, val gitlab: GitLabConfig)
+data class AppConfig(
+    val agent: AgentConfig,
+    val rag: RagConfig,
+    val gitlab: GitLabConfig,
+    val evaluation: EvaluationConfig
+)
 
 data class AgentConfig(
     val provider: String,
@@ -18,7 +23,12 @@ data class OllamaConfig(val baseUrl: String, val model: String)
 data class MemoryConfig(val maxHistoryItems: Int)
 data class RetryConfig(val maxRetries: Int, val initialDelayMs: Long)
 
-data class EvaluationConfig(val printDiagnostics: Boolean)
+data class RagConfig(
+    val retentionDays: Int,
+    val storageFilePath: String,
+    val topN: Int,
+    val minScore: Double
+)
 
 data class GitLabConfig(
     val baseUrl: String,
@@ -26,6 +36,8 @@ data class GitLabConfig(
     val functionalTestsProjectId: String,
     val productUnderTestProjectId: String
 )
+
+data class EvaluationConfig(val printDiagnostics: Boolean)
 
 object ConfigLoader {
     private lateinit var config: AppConfig

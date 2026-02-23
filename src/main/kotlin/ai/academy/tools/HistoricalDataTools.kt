@@ -1,6 +1,7 @@
 package ai.academy.tools
 
 import ai.academy.evaluation.DiagnosticTool
+import ai.academy.tools.rag.RagHistoricalDataService
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.agents.core.tools.annotations.Tool
 import ai.koog.agents.core.tools.reflect.ToolSet
@@ -17,23 +18,23 @@ import org.slf4j.LoggerFactory
 class HistoricalDataTools : ToolSet {
 
     private val logger = LoggerFactory.getLogger(HistoricalDataTools::class.java)
+    private val historicalDataService = RagHistoricalDataService()
 
     @Tool
     @LLMDescription(
         """
         Get historical data about previous test executions or failures. Accepts information about a test, for example,
-        the name of the test, the failure message, etc. Returns summaries of previously analyzed test executions with
-        similar tests/failures. This historical information should help to find explanations why the tests failed now or
-        detect flaky tests that fail now and then without an obvious reason.
+        the name of the test, its ID, the failure message, etc. Returns summaries of previously analyzed test executions
+        with similar tests/failures. This historical information should help to find explanations why the tests failed
+        now or detect flaky tests that fail now and then without an obvious reason.
         Use this tool when you need to analyze test results or the user asks if a certain failure had occurred before.
-        The history of failures is an important source of information for understanding the root cause of the problem.
         """
     )
     fun getHistoricalTestResults(
         @LLMDescription(
             """
             The details of the test that failed or that we want to get historical data about. For example, the name of
-            the test, the failure message, the stack trace, etc.
+            the test, its ID, the failure message, the stack trace, etc.
             This is a required parameter! Use other tools to retrieve test results before using this tool.
             """
         )
@@ -41,9 +42,17 @@ class HistoricalDataTools : ToolSet {
     ): String {
         try {
             require(testDetails.isNotBlank())
-            //todo: add implementation here
+            val relevantHistory = historicalDataService.retrieveHistoricalData(testDetails)
             DiagnosticTool.increaseHistoricalDataToolSuccessCount()
-            return "The tool found no similar test results in the historical data"
+            return if (relevantHistory.entries.isNotEmpty()) {
+                """
+Found the following historical data for the provided test details:
+
+${relevantHistory.entries.joinToString("\n\n")}
+""".trimIndent()
+            } else {
+                "No historical data found for the provided test details."
+            }
         } catch (e: Exception) {
             logger.error("Failed to get historical test results", e)
             DiagnosticTool.increaseHistoricalDataToolFailureCount()
