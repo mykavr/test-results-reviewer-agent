@@ -3,18 +3,20 @@ package ai.academy.agent
 import ai.academy.config.AppConfig
 import ai.academy.tools.GitlabTools
 import ai.academy.tools.HistoricalDataTools
+import ai.academy.tools.rag.HistoricalDataService
 import ai.koog.agents.core.agent.AIAgent
 
 object TestResultsReviewerAgent {
     
     fun create(
         config: AppConfig,
-        conversationHistory: ConversationHistory
+        conversationHistory: ConversationHistory,
+        historicalDataService: HistoricalDataService
     ): AIAgent<String, String> =
         AgentFactory.createAgent(
             config,
             buildSystemPrompt(conversationHistory),
-            GitlabTools(), HistoricalDataTools()
+            GitlabTools(), HistoricalDataTools(historicalDataService)
         )
     
     private fun buildSystemPrompt(conversationHistory: ConversationHistory): String = """

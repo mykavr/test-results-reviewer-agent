@@ -6,6 +6,7 @@ import ai.academy.agent.ConversationRole.Companion.USER
 import ai.academy.agent.TestResultsReviewerAgent
 import ai.academy.config.ConfigLoader
 import ai.academy.evaluation.DiagnosticTool
+import ai.academy.tools.rag.RagHistoricalDataService
 import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
@@ -22,6 +23,9 @@ fun main() = runBlocking {
 
     val conversationHistory = ConversationHistory(config.agent.memory.maxHistoryItems)
 
+    val historicalDataService = RagHistoricalDataService()
+    historicalDataService.vacuum() // only use recent data
+
     println("Agent ready! Type 'exit' or 'quit' to stop.")
     println("-------------------------------------------")
     while (true) {
@@ -36,7 +40,7 @@ fun main() = runBlocking {
         }
 
         try {
-            val agent = TestResultsReviewerAgent.create(config, conversationHistory)
+            val agent = TestResultsReviewerAgent.create(config, conversationHistory, historicalDataService)
             print("${ASSISTANT}: ")
             val response = agent.run(input)
             println(response)

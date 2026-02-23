@@ -1,6 +1,7 @@
 package ai.academy.tools
 
 import ai.academy.evaluation.DiagnosticTool
+import ai.academy.tools.rag.HistoricalDataService
 import ai.academy.tools.rag.RagHistoricalDataService
 import ai.koog.agents.core.tools.annotations.LLMDescription
 import ai.koog.agents.core.tools.annotations.Tool
@@ -15,10 +16,11 @@ import org.slf4j.LoggerFactory
     persistence between sessions.
 """
 )
-class HistoricalDataTools : ToolSet {
+class HistoricalDataTools(
+    private val historicalDataService: HistoricalDataService = RagHistoricalDataService()
+) : ToolSet {
 
     private val logger = LoggerFactory.getLogger(HistoricalDataTools::class.java)
-    private val historicalDataService = RagHistoricalDataService()
 
     @Tool
     @LLMDescription(
@@ -51,7 +53,7 @@ Found the following historical data for the provided test details:
 ${relevantHistory.entries.joinToString("\n\n")}
 """.trimIndent()
             } else {
-                "No historical data found for the provided test details."
+                "No historical data found for the provided test details. Looks like this failure has not occurred recently."
             }
         } catch (e: Exception) {
             logger.error("Failed to get historical test results", e)
