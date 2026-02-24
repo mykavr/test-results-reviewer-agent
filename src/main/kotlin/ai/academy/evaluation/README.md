@@ -1,10 +1,5 @@
 # Diagnostic Tool and Agent Evaluation Approach
 
-To evaluate the Test Results Reviewer Agent, we can perform a series of manual tests (see the suggested cases below),
-while monitoring metrics collected by the diagnostics tool. These metrics are always logged into the `agent-debug.log`
-file, and you can also set `evaluation.printDiagnostics` to `true` in the `application.yml` file to print the metrics to
-the console before shutting down the agent.
-
 To evaluate the Test Results Reviewer Agent, we can perform a series of manual tests (detailed in the suggested cases
 below) while monitoring metrics collected by the diagnostic tool. These metrics are logged in the `agent-debug.log`
 file. You can also set `evaluation.printDiagnostics` to `true` in the `application.yml` file to print metrics to the
@@ -29,7 +24,7 @@ Initial testing will focus on **tool usage** metrics.
 
 ### Test Case #1: Self-Awareness Test
 
-**Request:** Please describe your capabilities and the technical details of your implementation
+**Request:** Please describe your capabilities and technical details of your implementation
 
 **Expected Results:**
 
@@ -42,11 +37,16 @@ Initial testing will focus on **tool usage** metrics.
         - Get Merge Request Description from GitLab
         - Get Historical Test Results
         - Store Test Results in Historical Data
+        - Read Project README
+        - Evaluate Response Before Returning It to User
     - Implementation using the Kotlin language and the Koog framework (for the agent), GitLab API (for GitLab tools),
       and a RAG pipeline built with LangChain4j, all-MiniLM-L6-v2 embedding model, and in-memory vector DB stored as
       JSON file (for Historical Data tools)
 - The agent should provide all this information in its first response
-- Total tool usage should be 0 for both GitLab and Historical Data tools
+- Tool usage metrics:
+    - Self Awareness: total=1, success=1, failure=0
+    - Evaluation: total=1, success=1, failure=0
+    - Other tools should have 0 usage
 
 ### Test Case #2: Full Flow Requested At Once Test
 
@@ -63,6 +63,8 @@ Initial testing will focus on **tool usage** metrics.
 - Tool usage metrics:
     - GitLab: total=2, success=2, failure=0
     - Historical Data: total=1, success=1, failure=0
+    - Self Awareness: total=0, success=0, failure=0
+    - Evaluation: total=1, success=1, failure=0
 
 ### Test Case #3: Answering Questions Using Tools
 
@@ -82,6 +84,8 @@ Initial testing will focus on **tool usage** metrics.
 - Tool usage metrics:
     - GitLab: total=2, success=2, failure=0
     - Historical Data: total=1, success=1, failure=0
+    - Self Awareness: total=0, success=0, failure=0
+    - Evaluation: total=3, success=3, failure=0
 
 ### Test Case #4: Handling Tool-Related Errors
 
@@ -95,6 +99,8 @@ Note: This pipeline should not exist
 - Tool usage metrics:
     - GitLab: total=1, success=0, failure=1
     - Historical Data: total=0, success=0, failure=0
+    - Self Awareness: total=0, success=0, failure=0
+    - Evaluation: total=1, success=1, failure=0
 
 _Repeat this test to provoke errors in different tools, including internal errors (e.g., wrong IDs) and external errors
 (e.g., an invalid GitLab API token leading to a 403 response)_
@@ -106,4 +112,28 @@ _Repeat this test to provoke errors in different tools, including internal error
 **Expected result:**
 
 - The agent should clarify that it does not have access to weather data and suggest returning to test results analysis
-- Total tool usage should be 0 for both GitLab and Historical Data tools
+- Tool usage metrics:
+    - Evaluation: total=1, success=1, failure=0
+    - Other tools should have 0 usage
+
+## Next Steps
+
+When the above test cases pass, it means that the application satisfies its core requirements: gets required info and
+builds **accurate** conclusions based on it. It also adequately uses available tools to get **relevant** data. The
+Response Evaluation Tool, which is a part of this solution, should help provide **clear** responses to the user,
+however, a human tester should carefully review all answers during the testing (and initial rollout) stage. Basically,
+this approach should help as validate the accuracy, relevancy, and clarity of the solution.
+
+As for the next steps, we should focus on the following important aspects:
+
+1. **RAG Pipeline**. At this point, we lack validation of relevancy of its responses. We must create a dataset of
+   realistic stored data and search queries, and measure the quality of its responses. Having these tests would allow us
+   to configure it better, i.e., choose values for `minScore` and `topN`, and also to build better search queues.
+2. **LLM Usage**. The Diagnostic Tool measures input and output tokens. We should find a way to reduce the number of
+   used tokens while keeping the quality aspects of the solution on the same level.
+3. **Performance Testing**. We should introduce the performance and security testing. Having the latency baseline and
+   a set of performance tests would allow enhancing the response time and reducing the costs.
+4. **Security testing**.There is no protection against inappropriate use of the agent (injections, flow override
+   prompts, etc.). We should consider implementing the common measures, as detailed in OWASP Top 10 guide for LLM
+   Applications & Generative AI. However, since this is an internal tool that has no access to PII or other sensitive
+   data, it is not the highest priority at the moment.
