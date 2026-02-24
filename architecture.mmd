@@ -1,0 +1,36 @@
+graph LR
+    User([User])
+    CoreAgent[Core Agent<br/>Test Results Reviewer]
+    
+    subgraph Tools
+        GitLabTools[GitLab Tools]
+        HistoricalTools[Historical Data Tools]
+        EvalTools[Response Evaluation Tools]
+    end
+    
+    GitLabAPI{{GitLab REST API}}
+    
+    RAG[RAG Pipeline<br/>LangChain4j<br/>all-MiniLM-L6-v2]
+    VectorStore[(Vector Store<br/>JSON file)]
+    
+    EvalAgent[Response Evaluation<br/>Agent]
+    
+    subgraph LLM Providers
+        Ollama[Ollama<br/>local]
+        Gemini[Gemini<br/>cloud]
+    end
+    
+    User --> CoreAgent
+    CoreAgent --> GitLabTools
+    CoreAgent --> HistoricalTools
+    CoreAgent --> EvalTools
+    
+    GitLabTools --> GitLabAPI
+    HistoricalTools --> RAG
+    RAG --> VectorStore
+    EvalTools --> EvalAgent
+    
+    CoreAgent -.-> Ollama
+    CoreAgent -.-> Gemini
+    EvalAgent -.-> Ollama
+    EvalAgent -.-> Gemini
