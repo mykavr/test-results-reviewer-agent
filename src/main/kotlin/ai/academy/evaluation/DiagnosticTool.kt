@@ -15,6 +15,8 @@ object DiagnosticTool {
     private val historyToolFailedCount = AtomicInteger(0)
     private val evalToolSuccessCount = AtomicInteger(0)
     private val evalToolFailedCount = AtomicInteger(0)
+    private val awareToolSuccessCount = AtomicInteger(0)
+    private val awareToolFailedCount = AtomicInteger(0)
 
     fun increaseLlmCallCount() {
         callsToLlmCount.incrementAndGet()
@@ -52,6 +54,14 @@ object DiagnosticTool {
         evalToolFailedCount.incrementAndGet()
     }
 
+    fun increaseSelfAwarenessToolSuccessCount() {
+        awareToolSuccessCount.incrementAndGet()
+    }
+
+    fun increaseSelfAwarenessToolFailureCount() {
+        awareToolFailedCount.incrementAndGet()
+    }
+
     fun logDiagnosticInfo() {
         logger.info(
             """
@@ -65,6 +75,7 @@ object DiagnosticTool {
             |  Gitlab: ${gitlabToolSuccessCount.get() + gitlabToolFailedCount.get()} (${gitlabToolSuccessCount} success, ${gitlabToolFailedCount} failed)
             |  Historical Data: ${historyToolSuccessCount.get() + historyToolFailedCount.get()} (${historyToolSuccessCount} success, ${historyToolFailedCount} failed)
             |  Evaluation: ${evalToolSuccessCount.get() + evalToolFailedCount.get()} (${evalToolSuccessCount} success, ${evalToolFailedCount} failed)
+            |  Self Awareness: ${awareToolSuccessCount.get() + awareToolFailedCount.get()} (${awareToolSuccessCount} success, ${awareToolFailedCount} failed)
         """.trimIndent()
         )
     }
@@ -73,6 +84,7 @@ object DiagnosticTool {
         val gitlabTotal = gitlabToolSuccessCount.get() + gitlabToolFailedCount.get()
         val historyTotal = historyToolSuccessCount.get() + historyToolFailedCount.get()
         val evalTotal = evalToolSuccessCount.get() + evalToolFailedCount.get()
+        val selfAwarenessTotal = awareToolSuccessCount.get() + awareToolFailedCount.get()
 
         return """
     |=== Diagnostic Info ===
@@ -93,6 +105,7 @@ object DiagnosticTool {
     |│ Gitlab                  │ ${pad(gitlabTotal)} │ ${pad(gitlabToolSuccessCount)} │ ${pad(gitlabToolFailedCount)} │
     |│ Historical Data         │ ${pad(historyTotal)} │ ${pad(historyToolSuccessCount)} │ ${pad(historyToolFailedCount)} │
     |│ Evaluation              │ ${pad(evalTotal)} │ ${pad(evalToolSuccessCount)} │ ${pad(evalToolFailedCount)} │
+    |│ Self Awareness          │ ${pad(selfAwarenessTotal)} │ ${pad(awareToolSuccessCount)} │ ${pad(awareToolFailedCount)} │
     |└─────────────────────────┴─────────┴─────────┴─────────┘
     |========================
 """.trimMargin()

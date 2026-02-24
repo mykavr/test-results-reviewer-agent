@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory
 @LLMDescription("""
     Tools for getting test results and MR (merge request) information from GitLab.
     The tools require specific IDs to fetch the data. The user should be asked to provide these IDs if they are missing.
-    Implementation details: These tools will use the Gitlab API to fetch data from GitLab projects.
 """)
 class GitlabTools: ToolSet {
 

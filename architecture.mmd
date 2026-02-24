@@ -6,6 +6,7 @@ graph LR
         GitLabTools[GitLab Tools]
         HistoricalTools[Historical Data Tools]
         EvalTools[Response Evaluation Tools]
+        SelfAwareTools[Self Awareness Tools]
     end
     
     GitLabAPI{{GitLab REST API}}
@@ -14,6 +15,8 @@ graph LR
     VectorStore[(Vector Store<br/>JSON file)]
     
     EvalAgent[Response Evaluation<br/>Agent]
+    
+    README[/README.md/]
     
     subgraph LLM Providers
         Ollama[Ollama<br/>local]
@@ -24,11 +27,13 @@ graph LR
     CoreAgent --> GitLabTools
     CoreAgent --> HistoricalTools
     CoreAgent --> EvalTools
+    CoreAgent --> SelfAwareTools
     
     GitLabTools --> GitLabAPI
     HistoricalTools --> RAG
     RAG --> VectorStore
     EvalTools --> EvalAgent
+    SelfAwareTools --> README
     
     CoreAgent -.-> Ollama
     CoreAgent -.-> Gemini

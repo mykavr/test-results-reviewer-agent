@@ -3,6 +3,7 @@ package ai.academy.agent
 import ai.academy.tools.GitlabTools
 import ai.academy.tools.HistoricalDataTools
 import ai.academy.tools.ResponseEvaluationTools
+import ai.academy.tools.SelfAwarenessTools
 import ai.academy.tools.rag.HistoricalDataService
 import ai.koog.agents.core.agent.AIAgent
 
@@ -14,7 +15,12 @@ object TestResultsReviewerAgent {
     ): AIAgent<String, String> =
         AgentFactory.createAgent(
             systemPrompt = buildSystemPrompt(conversationHistory),
-            toolSets = arrayOf(GitlabTools(), HistoricalDataTools(historicalDataService), ResponseEvaluationTools())
+            toolSets = arrayOf(
+                GitlabTools(),
+                HistoricalDataTools(historicalDataService),
+                ResponseEvaluationTools(),
+                SelfAwarenessTools()
+            )
         )
 
     private fun buildSystemPrompt(conversationHistory: ConversationHistory): String {
@@ -69,15 +75,16 @@ start working on the analysis according to the above flow.
 to retrieve the stored analysis and show it to the user.
 - They can ask you about the historical stability of a specific test. In this case, use Historical Data tools to search
 for previous occurrences of the test failure and provide insights into its stability.
-- They can ask you about your capabilities. Prepare your answer based on this document and descriptions of all available
-tools. If the user explicitly mentions the implementation/architecture/technical details, tell them that you are
-implemented in Kotlin using the Koog framework, and add more details from the Implementation Details sections of the
-available tools descriptions. Mention that you were implemented as Mykhailo Avramenko's capstone project within the AI
-Academy program in Ciklum.
+- They can ask you about what you can do. Please refer to this prompt and respond accordingly.
+- They can ask you about your architecture or implementation details. Use Self Awareness Tools to read the project
+README first, then prepare your answer based on that information. Don't call the tool if the relevant info is already
+available in the current conversation!
+
+Don't forget to call the Response Evaluation Tool before every response to the user!
 """ + if (conversationHistory.isEmpty()) "" else {
             """
 
-Read the provided conversation history to understand the context of the user's latest request.
+Read the conversation history below to understand the context of the user's latest request:
 
 Conversation History:
 

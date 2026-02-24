@@ -74,6 +74,12 @@ Internal quality control mechanism to validate agent responses before presenting
 
 - **Tech**: Koog framework (same as the core agent) with LLM-based evaluation
 
+#### 4. Self Awareness Tools
+
+Provide the agent with access to project documentation for answering questions about capabilities and implementation.
+
+- **Tech**: File system access to read README.md
+
 ### Additional Libraries
 
 - **Logging**: Logback 1.5.32

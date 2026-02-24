@@ -20,9 +20,6 @@ class ResponseEvaluationTools : ToolSet {
         It returns the evaluation of the response. When it says "VALID" that means the response is good,
         if it says "INVALID" that means the response is bad and should be corrected. Normally, it should
         also suggest how to improve the response.
-        
-        Implementation Details: This tool uses a separate, dedicated AI agent, implemented similarly to the Test Results
-        Reviewer Agent, but with a different system prompt.
     """
     )
     suspend fun evaluateResponseBeforeReturningItToUser(
