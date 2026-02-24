@@ -34,6 +34,8 @@ class ConversationHistory(private val maxHistoryItems: Int) {
             "No conversation history so far. This is the first message of this conversation."
         }
     }
+
+    fun isEmpty() = history.isEmpty()
 }
 
 internal data class ConversationMessage(val role: ConversationRole, val content: String) {
