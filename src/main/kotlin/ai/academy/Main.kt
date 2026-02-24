@@ -40,7 +40,7 @@ fun main() = runBlocking {
         }
 
         try {
-            val agent = TestResultsReviewerAgent.create(config, conversationHistory, historicalDataService)
+            val agent = TestResultsReviewerAgent.create(conversationHistory, historicalDataService)
             print("${ASSISTANT}: ")
             val response = agent.run(input)
             println(response)

@@ -13,6 +13,8 @@ object DiagnosticTool {
     private val gitlabToolFailedCount = AtomicInteger(0)
     private val historyToolSuccessCount = AtomicInteger(0)
     private val historyToolFailedCount = AtomicInteger(0)
+    private val evalToolSuccessCount = AtomicInteger(0)
+    private val evalToolFailedCount = AtomicInteger(0)
 
     fun increaseLlmCallCount() {
         callsToLlmCount.incrementAndGet()
@@ -42,8 +44,17 @@ object DiagnosticTool {
         historyToolFailedCount.incrementAndGet()
     }
 
+    fun increaseEvaluationToolSuccessCount() {
+        evalToolSuccessCount.incrementAndGet()
+    }
+
+    fun increaseEvaluationToolFailureCount() {
+        evalToolFailedCount.incrementAndGet()
+    }
+
     fun logDiagnosticInfo() {
-        logger.info("""
+        logger.info(
+            """
             Diagnostic Info:
             |LLM Usage:
             |  Calls: ${callsToLlmCount}
@@ -53,12 +64,15 @@ object DiagnosticTool {
             |Tool Usage:
             |  Gitlab: ${gitlabToolSuccessCount.get() + gitlabToolFailedCount.get()} (${gitlabToolSuccessCount} success, ${gitlabToolFailedCount} failed)
             |  Historical Data: ${historyToolSuccessCount.get() + historyToolFailedCount.get()} (${historyToolSuccessCount} success, ${historyToolFailedCount} failed)
-        """.trimIndent())
+            |  Evaluation: ${evalToolSuccessCount.get() + evalToolFailedCount.get()} (${evalToolSuccessCount} success, ${evalToolFailedCount} failed)
+        """.trimIndent()
+        )
     }
 
     fun getPrintableDiagnosticInfo(): String {
         val gitlabTotal = gitlabToolSuccessCount.get() + gitlabToolFailedCount.get()
         val historyTotal = historyToolSuccessCount.get() + historyToolFailedCount.get()
+        val evalTotal = evalToolSuccessCount.get() + evalToolFailedCount.get()
 
         return """
     |=== Diagnostic Info ===
@@ -78,12 +92,13 @@ object DiagnosticTool {
     |├─────────────────────────┼─────────┼─────────┼─────────┤
     |│ Gitlab                  │ ${pad(gitlabTotal)} │ ${pad(gitlabToolSuccessCount)} │ ${pad(gitlabToolFailedCount)} │
     |│ Historical Data         │ ${pad(historyTotal)} │ ${pad(historyToolSuccessCount)} │ ${pad(historyToolFailedCount)} │
+    |│ Evaluation              │ ${pad(evalTotal)} │ ${pad(evalToolSuccessCount)} │ ${pad(evalToolFailedCount)} │
     |└─────────────────────────┴─────────┴─────────┴─────────┘
     |========================
 """.trimMargin()
     }
 
-    private fun pad(value: Int): String = value.toString().padStart(7)
+    private fun pad(value: Int) = value.toString().padStart(7)
 
-    private fun pad(value: AtomicInteger): String = pad(value.get())
+    private fun pad(value: AtomicInteger) = pad(value.get())
 }

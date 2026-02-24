@@ -1,6 +1,7 @@
 package ai.academy.agent
 
 import ai.academy.config.AppConfig
+import ai.academy.config.ConfigLoader
 import ai.academy.evaluation.DiagnosticTool
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
@@ -20,7 +21,7 @@ internal object AgentFactory {
     private val logger = LoggerFactory.getLogger(AgentFactory::class.java)
 
     fun createAgent(
-        config: AppConfig,
+        config: AppConfig = ConfigLoader.get(),
         systemPrompt: String,
         vararg toolSets: ToolSet
     ): AIAgent<String, String> {

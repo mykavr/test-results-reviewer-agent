@@ -8,6 +8,8 @@
         </encoder>
     </appender>
 
+    <logger name="ai.academy.tools.ResponseEvaluationTools" level="DEBUG"/>
+
     <root level="INFO">
         <appender-ref ref="FILE"/>
     </root>

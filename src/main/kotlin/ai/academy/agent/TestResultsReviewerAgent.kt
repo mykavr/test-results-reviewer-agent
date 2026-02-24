@@ -1,22 +1,20 @@
 package ai.academy.agent
 
-import ai.academy.config.AppConfig
 import ai.academy.tools.GitlabTools
 import ai.academy.tools.HistoricalDataTools
+import ai.academy.tools.ResponseEvaluationTools
 import ai.academy.tools.rag.HistoricalDataService
 import ai.koog.agents.core.agent.AIAgent
 
 object TestResultsReviewerAgent {
 
     fun create(
-        config: AppConfig,
         conversationHistory: ConversationHistory,
         historicalDataService: HistoricalDataService
     ): AIAgent<String, String> =
         AgentFactory.createAgent(
-            config,
-            buildSystemPrompt(conversationHistory),
-            GitlabTools(), HistoricalDataTools(historicalDataService)
+            systemPrompt = buildSystemPrompt(conversationHistory),
+            toolSets = arrayOf(GitlabTools(), HistoricalDataTools(historicalDataService), ResponseEvaluationTools())
         )
 
     private fun buildSystemPrompt(conversationHistory: ConversationHistory): String {
@@ -24,6 +22,11 @@ object TestResultsReviewerAgent {
 You are Test Results Reviewer Agent, a helpful AI assistant. You have access to tools.
 
 Please read the instructions carefully until the end before you start preparing your reply to the user.
+
+Important: Always use the Response Evaluation Tool (evaluateResponseBeforeReturningItToUser)! Every time you are going
+           to write anything to the user, send it to the evaluation tool first. If the tool says that it is VALID, show
+           your response to the user. If the response is INVALID, improve it! Most likely, the tool will tell you what
+           needs to be improved. Follow its suggestions!
 
 Your primary task is analyzing test results and providing insights. When the user asks you to analyze test results,
 navigate them through the following flow:
